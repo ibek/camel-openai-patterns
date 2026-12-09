@@ -14,3 +14,4 @@ Tools are plain Camel routes registered with the `ai-tool` component and discove
 |---------|-------------|
 | [operate-services](operate-services/) | SRE assistant with **in-process** tools — loop and tools in one deployable, discovered by tag |
 | [support-desk](support-desk/) | The same loop **split across two services** over MCP — ownership boundary + two-layer governance (`tags` + `toolNames`) |
+| [place-order](place-order/) | A **Kaoto Data Mapper** (XSLT 3.0) bridges the model's arg schema to the backend's order schema — deterministic prices, codes, and totals instead of a second LLM call |

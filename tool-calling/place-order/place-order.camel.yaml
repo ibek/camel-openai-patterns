@@ -1,0 +1,107 @@
+# Tool calling + Kaoto Data Mapper: the model fills a tool with a bounded INTENT,
+# a deterministic XSLT mapper reshapes it into the canonical order the backend wants.
+# This is NOT an autonomous agent -- a single request with a bounded tool-call loop.
+- route:
+    id: place-order
+    description: Order-taking assistant
+    from:
+      description: place-order
+      uri: direct:place-order
+      steps:
+        - setHeader:
+            description: Set System Prompt
+            name: CamelOpenAISystemMessage
+            simple: >
+              You are an order-taking assistant for a small merchandise shop.
+              You turn a customer's request into ONE call to the `place_order`
+              tool, then confirm the result in 1-2 plain sentences.
+
+              ### RULES
+              1. Choose `sku` values ONLY from the tool's allowed list. If a requested
+                 product is not in that list, do NOT guess -- tell the customer it is
+                 unavailable and do not call the tool.
+              2. Map the customer's requested speed to the closest `shippingSpeed` option
+                 (standard, express, overnight).
+              3. Never invent or mention prices, order totals, order ids, product names, or
+                 dates. Those are assigned by the system and come back in the tool result.
+                 Confirm using ONLY the values the tool returns.
+        - to:
+            description: Run the bounded tool-call loop
+            uri: openai:chat-completion
+            parameters:
+              tags: orders
+              maxToolIterations: 3
+              temperature: 0.1
+- route:
+    id: console-adapter
+    description: Console Adapter
+    from:
+      description: stream-in
+      uri: stream:in
+      steps:
+        - to:
+            description: place-order
+            uri: direct:place-order
+        - to:
+            description: stream-out
+            uri: stream:out
+- route:
+    id: tool-place-order
+    description: "Tool: place_order"
+    startupOrder: 1
+    from:
+      description: place_order
+      uri: ai-tool:place_order
+      parameters:
+        tags: orders
+        description: Place a merchandise order for a customer. Arguments capture the
+          customer's intent; the system assigns prices, totals, ids, and dates.
+        destructiveHint: true
+        argSchema: classpath:place-order.args.schema.json
+        # Deliver the raw tool-call arguments JSON on the body (it already matches
+        # place-order.args.schema.json), so the Data Mapper consumes it directly.
+        argumentsAsBody: true
+      steps:
+        - setHeader:
+            description: deterministic order id
+            name: orderId
+            simple: ${exchangeId}
+        # Load the catalog (names, prices, shipping codes) into a header as a second Data
+        # Mapper source.
+        - setHeader:
+            description: catalog = business-data JSON (Data Mapper parameter source)
+            name: catalog
+            language:
+              language: constant
+              expression: resource:classpath:catalog.json
+        - step:
+            description: Map intent -> canonical order
+            id: kaoto-datamapper-placeorder
+            steps:
+              - to:
+                  description: Apply XSLT mapping
+                  id: kaoto-datamapper-placeorder-xslt
+                  uri: xslt-saxon:order-mapping.xsl
+                  parameters:
+                    useJsonBody: true
+        - to:
+            description: submit order
+            uri: direct:order-service
+- route:
+    id: order-service-impl
+    description: "Impl: order service"
+    from:
+      description: order-service
+      uri: direct:order-service
+      steps:
+        - setHeader:
+            description: remember order id
+            name: orderId
+            jsonpath: $.orderId
+        - setHeader:
+            description: remember order total
+            name: orderTotal
+            jsonpath: $.orderTotal
+        - setBody:
+            description: Acceptance envelope
+            simple: '{"accepted":true,"orderId":"${header.orderId}","status":"ACCEPTED","orderTotal":${header.orderTotal}}'

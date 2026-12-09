@@ -133,6 +133,7 @@ The project is organized by pattern. Each directory contains a standalone quicks
 │   └── similarity-search-query/ # Embedding-based product search
 ├── tool-calling/                # Pattern 4: Bounded Tool Calling
 │   ├── operate-services/        # In-process SRE tools: health API, metric query, restart, runbook
+│   ├── place-order/             # Kaoto Data Mapper: tool arguments to backend orders with deterministic prices and totals
 │   └── support-desk/            # Same loop split over MCP: a tool server + a remote assistant
 └── adapters/                    # Pluggable Input/Output definitions
 ```

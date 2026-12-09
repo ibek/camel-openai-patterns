@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "product catalog",
+  "description": "Authoritative business data the Data Mapper joins against: product names and prices by SKU, and the shippingSpeed-to-backend-code table. A real deployment would load this from a catalog service or database; here it is a committed JSON source so the mapping stays self-contained.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sku": { "type": "string" },
+          "name": { "type": "string" },
+          "unitPrice": { "type": "number" }
+        },
+        "required": ["sku", "name", "unitPrice"],
+        "additionalProperties": false
+      }
+    },
+    "shippingCodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "speed": { "type": "string" },
+          "code": { "type": "string" }
+        },
+        "required": ["speed", "code"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["items", "shippingCodes"],
+  "additionalProperties": false
+}

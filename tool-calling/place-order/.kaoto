@@ -1,0 +1,32 @@
+{
+	"kaoto-datamapper-placeorder": {
+		"sourceBody": {
+			"type": "JSON Schema",
+			"filePath": [
+				"place-order.args.schema.json"
+			],
+			"fieldTypeOverrides": []
+		},
+		"sourceParameters": {
+			"catalog": {
+				"type": "JSON Schema",
+				"filePath": [
+					"catalog.schema.json"
+				],
+				"fieldTypeOverrides": []
+			}
+		},
+		"targetBody": {
+			"type": "JSON Schema",
+			"filePath": [
+				"order.schema.json"
+			],
+			"fieldTypeOverrides": []
+		},
+		"xsltPath": "order-mapping.xsl",
+		"namespaceMap": {
+			"xs": "http://www.w3.org/2001/XMLSchema",
+			"fn": "http://www.w3.org/2005/xpath-functions"
+		}
+	}
+}

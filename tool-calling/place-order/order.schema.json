@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "canonical order",
+  "description": "What the BACKEND consumes: the canonical order shape. Nested, coded, and full of fields the model must NOT produce -- orderId, timestamps, catalog names/prices, enum codes, and computed totals. The Data Mapper fills every one of these deterministically.",
+  "type": "object",
+  "properties": {
+    "orderId": {
+      "type": "string",
+      "description": "Server-assigned order id (the Camel exchange id). Never produced by the model."
+    },
+    "channel": {
+      "type": "string",
+      "description": "Origin channel. Constant for this route.",
+      "const": "ASSISTANT"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Server clock. current-dateTime() in the mapper."
+    },
+    "customer": {
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" }
+      },
+      "required": ["fullName"],
+      "additionalProperties": false
+    },
+    "fulfillment": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "description": "Backend shipping code, mapped from the model's shippingSpeed enum.",
+          "enum": ["STD_GROUND", "EXP_2DAY", "OVN_1DAY"]
+        },
+        "address": { "type": "string" }
+      },
+      "required": ["method", "address"],
+      "additionalProperties": false
+    },
+    "lineItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lineNo": { "type": "integer", "description": "1-based position in the order." },
+          "sku": { "type": "string" },
+          "name": { "type": "string", "description": "Catalog name looked up by SKU in the mapper." },
+          "quantity": { "type": "integer", "minimum": 1 },
+          "unitPrice": { "type": "number", "description": "Catalog price looked up by SKU in the mapper." },
+          "lineTotal": { "type": "number", "description": "unitPrice * quantity, computed in the mapper." }
+        },
+        "required": ["lineNo", "sku", "name", "quantity", "unitPrice", "lineTotal"],
+        "additionalProperties": false
+      }
+    },
+    "orderTotal": {
+      "type": "number",
+      "description": "Sum of all lineTotal values, aggregated in the mapper."
+    }
+  },
+  "required": ["orderId", "channel", "createdAt", "customer", "fulfillment", "lineItems", "orderTotal"],
+  "additionalProperties": false
+}

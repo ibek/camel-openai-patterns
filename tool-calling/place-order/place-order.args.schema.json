@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "place_order arguments",
+  "description": "What the MODEL produces: a bounded, structured intent. Shaped for reliable generation, NOT for what the backend consumes. No prices, totals, codes, IDs, or timestamps -- those are filled deterministically by the Data Mapper.",
+  "type": "object",
+  "properties": {
+    "customerName": {
+      "type": "string",
+      "description": "The customer's full name, as free text."
+    },
+    "shippingSpeed": {
+      "type": "string",
+      "description": "How fast to ship. Pick the closest option to what the customer asked for.",
+      "enum": ["standard", "express", "overnight"]
+    },
+    "shippingAddress": {
+      "type": "string",
+      "description": "The destination address as a single line of free text."
+    },
+    "items": {
+      "type": "array",
+      "description": "The line items to order. Pick SKUs ONLY from the enum -- never invent one.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "The catalog SKU of the product.",
+            "enum": ["SKU-BOTTLE", "SKU-MUG", "SKU-TOTE"]
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "How many units of this SKU.",
+            "minimum": 1
+          }
+        },
+        "required": ["sku", "quantity"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["customerName", "shippingSpeed", "shippingAddress", "items"],
+  "additionalProperties": false
+}

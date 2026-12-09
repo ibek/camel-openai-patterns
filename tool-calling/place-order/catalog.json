@@ -1,0 +1,12 @@
+{
+  "items": [
+    { "sku": "SKU-BOTTLE", "name": "Insulated Water Bottle", "unitPrice": 24.00 },
+    { "sku": "SKU-MUG",    "name": "Ceramic Mug",            "unitPrice": 12.50 },
+    { "sku": "SKU-TOTE",   "name": "Canvas Tote Bag",        "unitPrice": 15.00 }
+  ],
+  "shippingCodes": [
+    { "speed": "standard",  "code": "STD_GROUND" },
+    { "speed": "express",   "code": "EXP_2DAY" },
+    { "speed": "overnight", "code": "OVN_1DAY" }
+  ]
+}
